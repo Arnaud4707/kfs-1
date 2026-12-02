@@ -2,19 +2,25 @@ NAME= kfs-1
 KERNEL= iso/boot/$(NAME)
 ISO= $(NAME).iso
 
+HEADER_LIB= libc/include
+
 DIR_SRC= src/
 DIR_OBJ= obj/
 
 CODE_KERNEL= kernel/kernel.c
 CODE_TERMINAL= drivers/terminal.c drivers/color.c drivers/keyboard.c drivers/screen.c
 CODE_BOOT= boot/boot.s
+CODE_LIBC= libc/stdio/printf.c libc/stdio/puts.c libc/string/strlen.c
 
 SRCK= $(addprefix $(DIR_SRC),$(CODE_KERNEL))
 SRCT= $(addprefix $(DIR_SRC),$(CODE_TERMINAL))
 SRCB= $(addprefix $(DIR_SRC),$(CODE_BOOT))
 
+SRCLIBC= $(addprefix $(DIR_SRC),$(CODE_LIBC))
+
 OBJ= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCK))
 OBJ+= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCT))
+OBJ+= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCLIBC))
 OBJ+= $(patsubst $(DIR_SRC)%.s,$(DIR_OBJ)%.o,$(SRCB))
 
 LDSCRIPT= linker.ld
@@ -43,6 +49,14 @@ $(DIR_OBJ)drivers/%.o: $(DIR_SRC)drivers/%.c
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(DIR_OBJ)libc/stdio/%.o: $(DIR_SRC)libc/stdio/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -I $(HEADER_LIB) -c $< -o $@
+
+$(DIR_OBJ)libc/string/%.o: $(DIR_SRC)libc/string/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -I $(HEADER_LIB) -c $< -o $@
+
 all: $(ISO)
 
 $(KERNEL): $(OBJ) $(LDSCRIPT)
@@ -59,10 +73,10 @@ run_iso: $(ISO)
 	qemu-system-i386 -cdrom $(ISO)
 
 clean:
-	rm -rf $(OBJ)
+	rm -rf $(OBJ) $(DIR_OBJ)
 
 fclean: clean
-	rm -rf $(ISO) $(KERNEL)
+	rm -rf $(ISO) $(KERNEL) 
 
 re: fclean all
 

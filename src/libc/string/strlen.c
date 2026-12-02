@@ -1,4 +1,4 @@
-#include "../include/header.h"
+#include "../include/string.h"
 
 size_t  strlen(const char* s){
     int i = 0;

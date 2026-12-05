@@ -18,22 +18,12 @@
 void kernel_main(void) 
 {
 	/* Initialize GDT */
-	// gdt_init();
+	gdt_init();
 	// /* Initialize terminal interface */
 	terminal_initialize();
-	// volatile uint8_t st = 42;
-	// char str[] = "Hello World";
-	// print_stack_info((uint32_t *)&str);
-
-	/* Newline support is left as an exercise. */
-	terminal_writestring(BLUE"Hello"ENDCOLOR", "WHITE"kernel"ENDCOLOR" "RED"World"ENDCOLOR"!\nNew "LIGHT_MAGENTA"line is"ENDCOLOR" done\n");
-	terminal_writestring(LIGHT_GREEN"Lorem ipsum dolor sit amet"ENDCOLOR", \nconsectetur adipiscing elit.");
 	enable_cursor(13 , 15);
-	printf("\nInt: %d\n", 42);
-	// disable_cursor();
 	uint8_t data = 0;
-	// ps2_wait_write();
-	// ps2_write_data(0xF2);// FA AB 41
+
 	while (1)
 	{
 		ps2_wait_read();

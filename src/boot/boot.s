@@ -14,6 +14,10 @@
 
 .section .bss 					/* set section bss in sections'table of binary */
 .align 16						/* align on 16 bytes boundaries because System V ABI for 32bit */
+
+.global stack_bottom
+.global stack_top
+
 stack_bottom:					/* Bottom of stack, stack increase form bottom to top in memory */
 .skip 16384 					# 16 KiB
 stack_top:
@@ -23,13 +27,13 @@ stack_top:
 .type _start, @function
 _start:
 
+    cli
 	mov $stack_top, %esp /* mov stack_top in esp register who is the pointer of stack */
-
+	cld /* directory flags 0 */
 	/* 
 		call kernel_main function, this symbol is into binary. 2 things are done here,
 		1st save address of next instruction (return's address) on the stack and 2nd jump at kernel_main's address.
 	*/
-
 	call kernel_main
 
 	cli 							/* Disable interrupts */

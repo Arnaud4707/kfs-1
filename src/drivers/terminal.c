@@ -48,12 +48,13 @@ void terminal_putentryat(char c, uint8_t color, size_t x, size_t y)
 
 void terminal_Scrolling()
 {
-	vga_window[fs.screen].terminal_row = VGA_WIDTH - 1;
+	vga_window[fs.screen].terminal_row = VGA_HEIGHT - 1;
+	vga_window[fs.screen].terminal_column = 0;
 	for (size_t y = 0; (y + 1) < VGA_HEIGHT; y++){
 		for (size_t x = 0; x < VGA_WIDTH; x++){
-		const size_t index = y * VGA_WIDTH + x;
-		const size_t index_bis = (y + 1) * VGA_WIDTH + x;
-		vga_window[fs.screen].terminal_buffer[index] = vga_window[fs.screen].terminal_buffer[index_bis];
+			const size_t index = y * VGA_WIDTH + x;
+			const size_t index_bis = (y + 1) * VGA_WIDTH + x;
+			vga_window[fs.screen].terminal_buffer[index] = vga_window[fs.screen].terminal_buffer[index_bis];
 		}
 	}
 	for (size_t x = 0; x < VGA_WIDTH; x++){
@@ -109,7 +110,7 @@ void terminal_putchar(char c)
 	cursor_location(vga_window[fs.screen].terminal_column, vga_window[fs.screen].terminal_row);
 }
 
-void terminal_write(const char* data, size_t size) 
+void terminal_write(const char* data, size_t size)
 {
 	for (size_t i = 0; i < size; i++)
 		terminal_putchar(data[i]);

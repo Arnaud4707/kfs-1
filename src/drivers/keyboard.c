@@ -155,6 +155,8 @@ void    keyboard(uint8_t data)
         terminal_putchar('b' - shift);
     else if (KEY_PRESS(data, KEY_N_PRESSED))
         terminal_putchar('n' - shift);
+    else if (KEY_PRESS(data, KEY_SPACE_PRESSED))
+        terminal_putchar(' ');
     else if (KEY_PRESS(data, KEY_1_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)

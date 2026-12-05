@@ -9,18 +9,24 @@ DIR_OBJ= obj/
 
 CODE_KERNEL= kernel/kernel.c
 CODE_TERMINAL= drivers/terminal.c drivers/color.c drivers/keyboard.c drivers/screen.c
+CODE_GDT_C= cpu/gdt.c
+CODE_GDT_S= cpu/load_gdt.s
 CODE_BOOT= boot/boot.s
 CODE_LIBC= libc/stdio/printf.c libc/stdio/puts.c libc/string/strlen.c
 
 SRCK= $(addprefix $(DIR_SRC),$(CODE_KERNEL))
 SRCT= $(addprefix $(DIR_SRC),$(CODE_TERMINAL))
 SRCB= $(addprefix $(DIR_SRC),$(CODE_BOOT))
+SRCGDTC= $(addprefix $(DIR_SRC), $(CODE_GDT_C))
+SRCGDTS= $(addprefix $(DIR_SRC), $(CODE_GDT_S))
 
 SRCLIBC= $(addprefix $(DIR_SRC),$(CODE_LIBC))
 
 OBJ= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCK))
 OBJ+= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCT))
 OBJ+= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCLIBC))
+OBJ+= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCGDTC))
+OBJ+= $(patsubst $(DIR_SRC)%.s,$(DIR_OBJ)%.o,$(SRCGDTS))
 OBJ+= $(patsubst $(DIR_SRC)%.s,$(DIR_OBJ)%.o,$(SRCB))
 
 LDSCRIPT= linker.ld
@@ -40,6 +46,14 @@ LDFLAGS= -m elf_i386 --no-pie --gc-sections -T $(LDSCRIPT) --build-id=none -nost
 $(DIR_OBJ)boot/%.o: $(DIR_SRC)boot/%.s
 	mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -c $< -o $@
+
+$(DIR_OBJ)cpu/%.o: $(DIR_SRC)cpu/%.s
+	mkdir -p $(dir $@)
+	$(AS) $(ASFLAGS) -c $< -o $@
+
+$(DIR_OBJ)cpu/%.o: $(DIR_SRC)cpu/%.c 
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(DIR_OBJ)kernel/%.o: $(DIR_SRC)kernel/%.c 
 	mkdir -p $(dir $@)
@@ -73,7 +87,7 @@ run_iso: $(ISO)
 	qemu-system-i386 -cdrom $(ISO)
 
 clean:
-	rm -rf $(OBJ) $(DIR_OBJ)
+	rm -rf $(DIR_OBJ)
 
 fclean: clean
 	rm -rf $(ISO) $(KERNEL) 

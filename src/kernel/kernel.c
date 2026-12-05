@@ -2,6 +2,8 @@
 #include "../include/color.h"
 #include "../include/keyboard.h"
 #include "../libc/include/stdio.h"
+#include "../include/gdt.h"
+#include <stdint.h>
 
 /* Check if the compiler thinks you are targeting the wrong operating system. */
 #if defined(__linux__)
@@ -15,8 +17,13 @@
 
 void kernel_main(void) 
 {
-	/* Initialize terminal interface */
+	/* Initialize GDT */
+	// gdt_init();
+	// /* Initialize terminal interface */
 	terminal_initialize();
+	// volatile uint8_t st = 42;
+	// char str[] = "Hello World";
+	// print_stack_info((uint32_t *)&str);
 
 	/* Newline support is left as an exercise. */
 	terminal_writestring(BLUE"Hello"ENDCOLOR", "WHITE"kernel"ENDCOLOR" "RED"World"ENDCOLOR"!\nNew "LIGHT_MAGENTA"line is"ENDCOLOR" done\n");

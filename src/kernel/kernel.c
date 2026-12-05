@@ -18,12 +18,12 @@
 void kernel_main(void) 
 {
 	/* Initialize GDT */
-	// gdt_init();
+	gdt_init();
 	// /* Initialize terminal interface */
 	terminal_initialize();
 	// volatile uint8_t st = 42;
-	// char str[] = "Hello World";
-	// print_stack_info((uint32_t *)&str);
+	char str[] = "Hello World";
+	print_stack_info((uint32_t *)&str);
 
 	/* Newline support is left as an exercise. */
 	terminal_writestring(BLUE"Hello"ENDCOLOR", "WHITE"kernel"ENDCOLOR" "RED"World"ENDCOLOR"!\nNew "LIGHT_MAGENTA"line is"ENDCOLOR" done\n");

@@ -56,7 +56,8 @@
 void	setGdt(uint16_t limit, uint32_t base);
 void    reloadSegments(void);
 void	gdt_init(void);
-void	print_stack_info(uint32_t* var_addr);
+void	print_stack_info(void);
+void	dump_stack(void);
 
 
 #endif

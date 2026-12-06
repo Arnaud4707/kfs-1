@@ -170,7 +170,7 @@
 
 	@param		bit 6: rshift control, if 0 lowercase disable, if 1 enable.
 */
-extern uint8_t STATUS_KEY;
+extern volatile uint8_t STATUS_KEY;
 
 #define BLSHIFT	0
 #define BCRTL	1

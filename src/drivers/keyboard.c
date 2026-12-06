@@ -2,9 +2,13 @@
 #include "../include/terminal.h"
 #include "../include/keyboard.h"
 #include "../include/screen.h"
-#include <stdbool.h>
+#include "../shell/include/kshell.h"
 
-uint8_t STATUS_KEY = 0; 
+volatile uint8_t STATUS_KEY = 0;
+char buff[21];
+volatile	uint8_t buffPointer = 0;
+uint16_t*	limit_shell = NULL;
+
 
 uint8_t ps2_read_status(void)
 {
@@ -78,6 +82,11 @@ void    keyboard(uint8_t data)
         STATUS_KEY &= ~(1 << BALTGR);
     else if (KEY_PRESS(data, KEY_DELATE_PRESSED) || KEY_PRESS(data, KEY_BACK_PRESSED))
     {
+		size_t col = vga_window[fs.screen].terminal_column;
+		size_t row = vga_window[fs.screen].terminal_row;
+        uint16_t* current_addr = &(vga_window[fs.screen].terminal_buffer[row * VGA_WIDTH + col]);
+        if (current_addr <= limit_shell)
+            return;
         if (vga_window[fs.screen].terminal_column > 0)
         {
             if (vga_window[fs.screen].terminal_column >= 1)
@@ -86,6 +95,16 @@ void    keyboard(uint8_t data)
             if (vga_window[fs.screen].terminal_column >= 1)
                 --(vga_window[fs.screen].terminal_column);
             cursor_location(vga_window[fs.screen].terminal_column,   vga_window[fs.screen].terminal_row);
+            rm_buff_Shell();
+        }
+        else if (vga_window[fs.screen].terminal_row > 0){
+            --(vga_window[fs.screen].terminal_row);
+            vga_window[fs.screen].terminal_column = VGA_WIDTH - 1;
+            terminal_putchar(' ');
+            --(vga_window[fs.screen].terminal_row);
+            vga_window[fs.screen].terminal_column = VGA_WIDTH - 1;
+            cursor_location(vga_window[fs.screen].terminal_column,   vga_window[fs.screen].terminal_row);
+            rm_buff_Shell();
         }
     }
     else if (KEY_PRESS(data, KEY_TAB_PRESSED))
@@ -98,63 +117,65 @@ void    keyboard(uint8_t data)
             terminal_writestring("  ");
     }
     else if (KEY_PRESS(data, KEY_ENTER_PRESSED))
-        terminal_putchar('\n');
+        // terminal_putchar('\n');
+    ;
     else if (KEY_PRESS(data, KEY_A_PRESSED))
-        terminal_putchar('a' - shift);
+        terminal_putchar(add_buff_Shell('a' - shift));
     else if (KEY_PRESS(data, KEY_Z_PRESSED))
-        terminal_putchar('z' - shift);
+        terminal_putchar(add_buff_Shell('z' - shift));
     else if (KEY_PRESS(data, KEY_E_PRESSED))
     {
         if (STATUS_KEY & (1 << BALTGR))
             terminal_writestring("€");
         else
-            terminal_putchar('e' - shift);}
+            terminal_putchar(add_buff_Shell('e' - shift));
+    }
     else if (KEY_PRESS(data, KEY_R_PRESSED))
-        terminal_putchar('r' - shift);
+        terminal_putchar(add_buff_Shell('r' - shift));
     else if (KEY_PRESS(data, KEY_T_PRESSED))
-        terminal_putchar('t' - shift);
+        terminal_putchar(add_buff_Shell('t' - shift));
     else if (KEY_PRESS(data, KEY_Y_PRESSED))
-        terminal_putchar('y' - shift);
+        terminal_putchar(add_buff_Shell('y' - shift));
     else if (KEY_PRESS(data, KEY_U_PRESSED))
-        terminal_putchar('u' - shift);
+        terminal_putchar(add_buff_Shell('u' - shift));
     else if (KEY_PRESS(data, KEY_I_PRESSED))
-        terminal_putchar('i' - shift);
+        terminal_putchar(add_buff_Shell('i' - shift));
     else if (KEY_PRESS(data, KEY_O_PRESSED))
-        terminal_putchar('o' - shift);
+        terminal_putchar(add_buff_Shell('o' - shift));
     else if (KEY_PRESS(data, KEY_P_PRESSED))
-        terminal_putchar('p' - shift);
+        terminal_putchar(add_buff_Shell('p' - shift));
     else if (KEY_PRESS(data, KEY_Q_PRESSED))
-        terminal_putchar('q' - shift);
+        terminal_putchar(add_buff_Shell('q' - shift));
     else if (KEY_PRESS(data, KEY_S_PRESSED))
-        terminal_putchar('s' - shift);
+        terminal_putchar(add_buff_Shell('s' - shift));
     else if (KEY_PRESS(data, KEY_D_PRESSED))
-        terminal_putchar('d' - shift);
+        terminal_putchar(add_buff_Shell('d' - shift));
     else if (KEY_PRESS(data, KEY_F_PRESSED))
-        terminal_putchar('f' - shift);
+        terminal_putchar(add_buff_Shell('f' - shift));
     else if (KEY_PRESS(data, KEY_G_PRESSED))
-        terminal_putchar('g' - shift);
+        terminal_putchar(add_buff_Shell('g' - shift));
     else if (KEY_PRESS(data, KEY_H_PRESSED))
-        terminal_putchar('h' - shift);
+        terminal_putchar(add_buff_Shell('h' - shift));
     else if (KEY_PRESS(data, KEY_J_PRESSED))
-        terminal_putchar('j' - shift);
+        terminal_putchar(add_buff_Shell('j' - shift));
     else if (KEY_PRESS(data, KEY_K_PRESSED))
-        terminal_putchar('k' - shift);
+        terminal_putchar(add_buff_Shell('k' - shift));
     else if (KEY_PRESS(data, KEY_L_PRESSED))
-        terminal_putchar('l' - shift);
+        terminal_putchar(add_buff_Shell('l' - shift));
     else if (KEY_PRESS(data, KEY_M_PRESSED))
-        terminal_putchar('m' - shift);
+        terminal_putchar(add_buff_Shell('m' - shift));
     else if (KEY_PRESS(data, KEY_W_PRESSED))
-        terminal_putchar('w' - shift);
+        terminal_putchar(add_buff_Shell('w' - shift));
     else if (KEY_PRESS(data, KEY_X_PRESSED))
-        terminal_putchar('x' - shift);
+        terminal_putchar(add_buff_Shell('x' - shift));
     else if (KEY_PRESS(data, KEY_C_PRESSED))
-        terminal_putchar('c' - shift);
+        terminal_putchar(add_buff_Shell('c' - shift));
     else if (KEY_PRESS(data, KEY_V_PRESSED))
-        terminal_putchar('v' - shift);
+        terminal_putchar(add_buff_Shell('v' - shift));
     else if (KEY_PRESS(data, KEY_B_PRESSED))
-        terminal_putchar('b' - shift);
+        terminal_putchar(add_buff_Shell('b' - shift));
     else if (KEY_PRESS(data, KEY_N_PRESSED))
-        terminal_putchar('n' - shift);
+        terminal_putchar(add_buff_Shell('n' - shift));
     else if (KEY_PRESS(data, KEY_SPACE_PRESSED))
         terminal_putchar(' ');
     else if (KEY_PRESS(data, KEY_1_PRESSED))
@@ -368,18 +389,18 @@ void    keyboard(uint8_t data)
         else
             terminal_putchar('<');
     }
-    else if (KEY_PRESS(data, KEY_UP_PRESSED))
-    {
-        if (vga_window[fs.screen].terminal_row >= 1)
-            --(vga_window[fs.screen].terminal_row);
-        cursor_location(vga_window[fs.screen].terminal_column, vga_window[fs.screen].terminal_row);
-    }
-    else if (KEY_PRESS(data, KEY_DOWN_PRESSED))
-    {
-        if (vga_window[fs.screen].terminal_row < (VGA_HEIGHT - 1))
-            ++(vga_window[fs.screen].terminal_row);
-        cursor_location(vga_window[fs.screen].terminal_column, vga_window[fs.screen].terminal_row);
-    }
+    // else if (KEY_PRESS(data, KEY_UP_PRESSED))
+    // {
+    //     if (vga_window[fs.screen].terminal_row >= 1)
+    //         --(vga_window[fs.screen].terminal_row);
+    //     cursor_location(vga_window[fs.screen].terminal_column, vga_window[fs.screen].terminal_row);
+    // }
+    // else if (KEY_PRESS(data, KEY_DOWN_PRESSED))
+    // {
+    //     if (vga_window[fs.screen].terminal_row < (VGA_HEIGHT - 1))
+    //         ++(vga_window[fs.screen].terminal_row);
+    //     cursor_location(vga_window[fs.screen].terminal_column, vga_window[fs.screen].terminal_row);
+    // }
     else if (KEY_PRESS(data, KEY_LEFT_PRESSED))
     {
         if (vga_window[fs.screen].terminal_column >=  1)

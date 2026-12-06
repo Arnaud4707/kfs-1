@@ -3,7 +3,8 @@
 #include "../include/keyboard.h"
 #include "../libc/include/stdio.h"
 #include "../include/gdt.h"
-#include <stdint.h>
+#include "../shell/include/kshell.h"
+#include "../include/vga.h"
 
 /* Check if the compiler thinks you are targeting the wrong operating system. */
 #if defined(__linux__)
@@ -26,9 +27,23 @@ void kernel_main(void)
 
 	while (1)
 	{
-		ps2_wait_read();
-		data = ps2_read_data();
-		// print_hex(data);
-		keyboard(data);
-	};
+		printf(BLUE"Shell: "ENDCOLOR);
+		size_t col = vga_window[fs.screen].terminal_column;
+		size_t row = vga_window[fs.screen].terminal_row;
+		limit_shell = &(vga_window[fs.screen].terminal_buffer[row * VGA_WIDTH + col]);
+		while (1)
+		{
+			ps2_wait_read();
+			data = ps2_read_data();
+			if (KEY_PRESS(data, KEY_ENTER_PRESSED))
+			{
+				terminal_putchar('\n');
+				buff[buffPointer] = '\0';
+				execute_command();
+				break;
+			}
+			else
+				keyboard(data);
+		}
+	}
 }

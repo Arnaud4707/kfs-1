@@ -55,7 +55,7 @@ uint32_t	get_ebp(void)
 	return ebp;
 }
 
-void	print_stack_info(uint32_t* var_addr)
+void	print_stack_info(void)
 {
 	uint32_t	esp = get_esp();
 	uint32_t	bottom = (uint32_t)&stack_bottom;
@@ -66,10 +66,6 @@ void	print_stack_info(uint32_t* var_addr)
 	printf("Stack bottom : 0x%x\n", bottom);
 	printf("Stack top    : 0x%x\n", top);
 	printf("Current ESP  : 0x%x\n", esp);
-	printf("Variable st  : 0x%x\n", var_addr);
-	printf("Offset from ESP: %d bytes\n", ((uint32_t) var_addr) - esp);
-	printf("Value at ESP + bytes: %s bytes\n", (char *)(esp + (((uint32_t) var_addr) - esp)));
-
 	printf("Stack size   : %u bytes\n", top - bottom);
 
 	if (esp >= bottom && esp <= top)
@@ -83,4 +79,22 @@ void	print_stack_info(uint32_t* var_addr)
 	}
 
 	printf("==================================\n");
+}
+
+void	dump_stack(void)
+{
+	uint32_t bottom = (uint32_t)&stack_bottom;
+	uint32_t top = (uint32_t)&stack_top;
+
+	printf("\n========== KERNEL DUMP STACK ==========\n");
+
+	for (uint8_t i = 0; i <= 16; i++)
+	{
+		if (top - (i * 4) <= bottom)
+			break;
+		printf("%d| addr: 0x%x  | value: %d \n", i, (uint32_t)(top - (i * 4)), *(uint32_t *)(top - (i * 4)));
+	}
+
+	printf("==================================\n");
+
 }

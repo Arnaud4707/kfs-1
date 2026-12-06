@@ -2,6 +2,8 @@
 #include "../include/terminal.h"
 #include "../include/color.h"
 #include "../include/io.h"
+#include "../shell/include/kshell.h"
+
 
 /**
 	Each page of VGA MEMORY BUFFER use 4Mo so with unsined int 16 bits we move of 16 bits
@@ -48,6 +50,7 @@ void terminal_putentryat(char c, uint8_t color, size_t x, size_t y)
 
 void terminal_Scrolling()
 {
+	limit_shell -= VGA_WIDTH;
 	vga_window[fs.screen].terminal_row = VGA_HEIGHT - 1;
 	vga_window[fs.screen].terminal_column = 0;
 	for (size_t y = 0; (y + 1) < VGA_HEIGHT; y++){

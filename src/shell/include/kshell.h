@@ -10,6 +10,7 @@ extern	volatile	uint8_t buffPointer;
 extern	uint16_t*	limit_shell;
 void	execute_command(void);
 void    clear(void);
+void	help(void);
 
 static inline char	add_buff_Shell(const char c)
 {

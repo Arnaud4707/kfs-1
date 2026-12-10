@@ -38,10 +38,6 @@
                      SEG_LONG(0)     | SEG_SIZE(1) | SEG_GRAN(1) | \
                      SEG_PRIV(0)     | SEG_DATA_RDWR
 
-#define GDT_DATA_PL0 SEG_DESCTYPE(1) | SEG_PRES(1) | SEG_SAVL(0) | \
-                     SEG_LONG(0)     | SEG_SIZE(1) | SEG_GRAN(1) | \
-                     SEG_PRIV(0)     | SEG_DATA_RDWR
-
 #define GDT_CODE_PL3 SEG_DESCTYPE(1) | SEG_PRES(1) | SEG_SAVL(0) | \
                      SEG_LONG(0)     | SEG_SIZE(1) | SEG_GRAN(1) | \
                      SEG_PRIV(3)     | SEG_CODE_EXRD
@@ -53,11 +49,20 @@
 
 #define GDT_ENTRIES 5
 
+typedef struct __attribute__((packed)) s_gdtr {
+    uint16_t limit;
+    uint32_t base;
+} gdtr;
+
 void	setGdt(uint16_t limit, uint32_t base);
 void    reloadSegments(void);
 void	gdt_init(void);
-void	print_stack_info(void);
+void	stack_info(void);
 void	dump_stack(void);
+void	gdt_info(const char c);
+void	register_segment(void);
+
+
 
 
 #endif

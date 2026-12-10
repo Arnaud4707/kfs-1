@@ -177,24 +177,24 @@ void    keyboard(uint8_t data)
     else if (KEY_PRESS(data, KEY_N_PRESSED))
         terminal_putchar(add_buff_Shell('n' - shift));
     else if (KEY_PRESS(data, KEY_SPACE_PRESSED))
-        terminal_putchar(' ');
+        terminal_putchar(add_buff_Shell(' '));
     else if (KEY_PRESS(data, KEY_1_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('1');
+            terminal_putchar(add_buff_Shell('1'));
         else
-            terminal_putchar('&');
+            terminal_putchar(add_buff_Shell('&'));
     }
     else if (KEY_PRESS(data, KEY_2_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('2');
+            terminal_putchar(add_buff_Shell('2'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('~');
+            terminal_putchar(add_buff_Shell('~'));
         else
             terminal_writestring("é");
     }
@@ -203,73 +203,73 @@ void    keyboard(uint8_t data)
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('3');
+            terminal_putchar(add_buff_Shell('3'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('#');
+            terminal_putchar(add_buff_Shell('#'));
         else
-            terminal_putchar('"');
+            terminal_putchar(add_buff_Shell('"'));
     }
     else if (KEY_PRESS(data, KEY_4_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('4');
+            terminal_putchar(add_buff_Shell('4'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('{');
+            terminal_putchar(add_buff_Shell('{'));
         else
-            terminal_putchar('\'');
+            terminal_putchar(add_buff_Shell('\''));
     }
     else if (KEY_PRESS(data, KEY_5_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('5');
+            terminal_putchar(add_buff_Shell('5'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('[');
+            terminal_putchar(add_buff_Shell('['));
         else
-            terminal_putchar('(');
+            terminal_putchar(add_buff_Shell('('));
     }
     else if (KEY_PRESS(data, KEY_6_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('6');
+            terminal_putchar(add_buff_Shell('6'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('|');
+            terminal_putchar(add_buff_Shell('|'));
         else
-            terminal_putchar('-');
+            terminal_putchar(add_buff_Shell('-'));
     }
     else if (KEY_PRESS(data, KEY_7_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('7');
+            terminal_putchar(add_buff_Shell('7'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('`');
+            terminal_putchar(add_buff_Shell('`'));
         else
             terminal_writestring("è");
     }
     else if (KEY_PRESS(data, KEY_8_PRESSED))
     {
         if ((STATUS_KEY & ((uint8_t)1 << BLSHIFT) || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))))
-            terminal_putchar('8');
+            terminal_putchar(add_buff_Shell('8'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('\\');
+            terminal_putchar(add_buff_Shell('\\'));
         else
-            terminal_putchar('_');
+            terminal_putchar(add_buff_Shell('_'));
     }
     else if (KEY_PRESS(data, KEY_9_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('9');
+            terminal_putchar(add_buff_Shell('9'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('^');
+            terminal_putchar(add_buff_Shell('^'));
         else
             terminal_writestring("ç");
     }
@@ -278,9 +278,9 @@ void    keyboard(uint8_t data)
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('0');
+            terminal_putchar(add_buff_Shell('0'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('@');
+            terminal_putchar(add_buff_Shell('@'));
         else
             terminal_writestring("à");
     }
@@ -300,20 +300,20 @@ void    keyboard(uint8_t data)
         || (STATUS_KEY & (1 << BRSHIFT)))
             terminal_writestring("°");
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar(']');
+            terminal_putchar(add_buff_Shell(']'));
         else
-            terminal_putchar(')');
+            terminal_putchar(add_buff_Shell(')'));
     }
     else if (KEY_PRESS(data, KEY_SPECIAL03_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('+');
+            terminal_putchar(add_buff_Shell('+'));
         else if (STATUS_KEY & ((uint8_t)1 << BALTGR))
-            terminal_putchar('}');
+            terminal_putchar(add_buff_Shell('}'));
         else
-            terminal_putchar('=');
+            terminal_putchar(add_buff_Shell('='));
     }
     else if (KEY_PRESS(data, KEY_SPECIAL05_PRESSED))
     {
@@ -333,14 +333,14 @@ void    keyboard(uint8_t data)
         || (STATUS_KEY & (1 << BRSHIFT)))
             terminal_writestring("µ");
         else
-            terminal_putchar('*');
+            terminal_putchar(add_buff_Shell('*'));
     }
     else if (KEY_PRESS(data, KEY_SPECIAL07_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('%');
+            terminal_putchar(add_buff_Shell('%'));
         else
             terminal_writestring("ù");
     }
@@ -349,27 +349,27 @@ void    keyboard(uint8_t data)
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('?');
+            terminal_putchar(add_buff_Shell('?'));
         else
-            terminal_putchar(',');
+            terminal_putchar(add_buff_Shell(','));
     }
     else if (KEY_PRESS(data, KEY_SPECIAL09_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('.');
+            terminal_putchar(add_buff_Shell('.'));
         else
-            terminal_putchar(';');
+            terminal_putchar(add_buff_Shell(';'));
     }
     else if (KEY_PRESS(data, KEY_SPECIAL10_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('/');
+            terminal_putchar(add_buff_Shell('/'));
         else
-            terminal_putchar(':');
+            terminal_putchar(add_buff_Shell(':'));
     }
     else if (KEY_PRESS(data, KEY_SPECIAL11_PRESSED))
     {
@@ -378,16 +378,16 @@ void    keyboard(uint8_t data)
         || (STATUS_KEY & (1 << BRSHIFT)))
             terminal_writestring("§");
         else
-            terminal_putchar('!');
+            terminal_putchar(add_buff_Shell('!'));
     }
     else if (KEY_PRESS(data, KEY_SPECIAL12_PRESSED))
     {
         if (STATUS_KEY & ((uint8_t)1 << BLSHIFT)
         || (STATUS_KEY & ((uint8_t)1 << BLOCKSHIFT))
         || (STATUS_KEY & (1 << BRSHIFT)))
-            terminal_putchar('>');
+            terminal_putchar(add_buff_Shell('>'));
         else
-            terminal_putchar('<');
+            terminal_putchar(add_buff_Shell('<'));
     }
     // else if (KEY_PRESS(data, KEY_UP_PRESSED))
     // {

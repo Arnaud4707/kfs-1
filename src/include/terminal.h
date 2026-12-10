@@ -2,6 +2,7 @@
 #define TERMINAL_H
 
 #include "header.h"
+#include "vga.h"
 #include <stdint.h>
 
 typedef struct screen_s {
@@ -30,6 +31,10 @@ enum	vga_screen{
 	SCREEN_7 = 6,
 	SCREEN_8 = 7,
 };
+extern uint16_t screen1[VGA_WIDTH * VGA_HEIGHT * 4];
+extern uint16_t screen2[VGA_WIDTH * VGA_HEIGHT * 4];
+extern uint16_t screen3[VGA_WIDTH * VGA_HEIGHT * 4];
+extern uint16_t screen4[VGA_WIDTH * VGA_HEIGHT * 4];
 
 extern screen_t vga_window[8];
 extern focus	fs;

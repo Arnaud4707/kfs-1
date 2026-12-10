@@ -3,6 +3,7 @@ KERNEL= iso/boot/$(NAME)
 ISO= $(NAME).iso
 
 HEADER_LIB= libc/include
+HEADER_SHELL= shell/include
 
 DIR_SRC= src/
 DIR_OBJ= obj/
@@ -12,10 +13,13 @@ CODE_TERMINAL= drivers/terminal.c drivers/color.c drivers/keyboard.c drivers/scr
 CODE_GDT_C= cpu/gdt.c
 CODE_GDT_S= cpu/load_gdt.s
 CODE_BOOT= boot/boot.s
-CODE_LIBC= libc/stdio/printf.c libc/stdio/puts.c libc/string/strlen.c
+CODE_LIBC= libc/stdio/printf.c libc/stdio/puts.c libc/string/strlen.c libc/string/memcmp.c \
+			libc/string/memset.c
+CODE_SHELL= shell/kshell.c shell/clear.c
 
 SRCK= $(addprefix $(DIR_SRC),$(CODE_KERNEL))
 SRCT= $(addprefix $(DIR_SRC),$(CODE_TERMINAL))
+SRCSHELL= $(addprefix $(DIR_SRC),$(CODE_SHELL))
 SRCB= $(addprefix $(DIR_SRC),$(CODE_BOOT))
 SRCGDTC= $(addprefix $(DIR_SRC), $(CODE_GDT_C))
 SRCGDTS= $(addprefix $(DIR_SRC), $(CODE_GDT_S))
@@ -24,6 +28,7 @@ SRCLIBC= $(addprefix $(DIR_SRC),$(CODE_LIBC))
 
 OBJ= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCK))
 OBJ+= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCT))
+OBJ+= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCSHELL))
 OBJ+= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCLIBC))
 OBJ+= $(patsubst $(DIR_SRC)%.c,$(DIR_OBJ)%.o,$(SRCGDTC))
 OBJ+= $(patsubst $(DIR_SRC)%.s,$(DIR_OBJ)%.o,$(SRCGDTS))
@@ -70,6 +75,10 @@ $(DIR_OBJ)libc/stdio/%.o: $(DIR_SRC)libc/stdio/%.c
 $(DIR_OBJ)libc/string/%.o: $(DIR_SRC)libc/string/%.c
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -I $(HEADER_LIB) -c $< -o $@
+
+$(DIR_OBJ)shell/%.o: $(DIR_SRC)shell/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -I $(HEADER_SHELL) -c $< -o $@
 
 all: $(ISO)
 

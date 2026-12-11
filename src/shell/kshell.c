@@ -7,6 +7,8 @@
 void	execute_command(void)
 {
 	uint8_t i = 0;
+	if (!buff[i])
+		return;
 	while (buff[i] == ' ')
 		i++;
 	if (memcmp(buff + i, "reboot", strlen(buff + i)) == 0)

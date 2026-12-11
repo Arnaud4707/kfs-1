@@ -3,38 +3,46 @@
 #include "../include/color.h"
 #include "../include/io.h"
 #include "../shell/include/kshell.h"
+#include "../libc/include/string.h"
 
+uint16_t screen1[VGA_WIDTH * VGA_HEIGHT * 4];
+uint16_t screen2[VGA_WIDTH * VGA_HEIGHT * 4];
+uint16_t screen3[VGA_WIDTH * VGA_HEIGHT * 4];
+uint16_t screen4[VGA_WIDTH * VGA_HEIGHT * 4];
 
-/**
-	Each page of VGA MEMORY BUFFER use 4Mo so with unsined int 16 bits we move of 16 bits
-	when we add 1 to address so 2000 * 2 byte = 4M
-*/
-screen_t vga_window[8] = {
-	{0,0, 0, (uint16_t*)VGA_MEMORY, (uint16_t*)CURSOR},
-	{0,0, 0, (uint16_t*)VGA_MEMORY + 2000, (uint16_t*)CURSOR},
-	{0,0, 0, (uint16_t*)VGA_MEMORY + 4000, (uint16_t*)CURSOR},
-	{0,0, 0, (uint16_t*)VGA_MEMORY + 6000, (uint16_t*)CURSOR},
-	{0,0, 0, (uint16_t*)VGA_MEMORY + 8000, (uint16_t*)CURSOR},
-	{0,0, 0, (uint16_t*)VGA_MEMORY + 10000, (uint16_t*)CURSOR},
-	{0,0, 0, (uint16_t*)VGA_MEMORY + 12000, (uint16_t*)CURSOR},
-	{0,0, 0, (uint16_t*)VGA_MEMORY + 14000, (uint16_t*)CURSOR}
+screen_t vga_window[NB_SCREEN] = {
+	{0,0, 0, 0, screen1, (uint16_t*)CURSOR, 0, 0},
+	{0,0, 0, 0, screen2, (uint16_t*)CURSOR, 0, 0},
+	{0,0, 0, 0, screen3, (uint16_t*)CURSOR, 0, 0},
+	{0,0, 0, 0, screen4, (uint16_t*)CURSOR, 0, 0}
 };
 
-focus fs = {0};
+focus fs = {0, (uint16_t *)VGA_MEMORY};
+
+void	load_screen(void)
+{
+	for (size_t y = 0; y < VGA_HEIGHT; y++) {
+		for (size_t x = 0; x < VGA_WIDTH; x++) {
+			const size_t index = y * VGA_WIDTH + x;
+			const size_t index_tb = (y + vga_window[fs.screen].vertical_bar - vga_window[fs.screen].retro_vertical_bar) * VGA_WIDTH + x;
+			fs.vga_buff_memory[index] = vga_window[fs.screen].terminal_buffer[index_tb];
+		}
+	}
+}
 
 void terminal_initialize(void)
 {
-	for (uint8_t i = 0; i < 8; i++){
+	for (uint8_t i = 0; i < NB_SCREEN; i++){
 		vga_window[i].terminal_color = vga_entry_color(VGA_COLOR_LIGHT_GREY, VGA_COLOR_BLACK);
 
-		for (size_t y = 0; y < VGA_HEIGHT; y++) {
-			for (size_t x = 0; x < VGA_WIDTH; x++) {
-				const size_t index = y * VGA_WIDTH + x;
+		for (size_t y = 0; y < SCREEN_HEIGHT; y++) {
+			for (size_t x = 0; x < SCREEN_WIDTH; x++) {
+				const size_t index = y * SCREEN_WIDTH + x;
 				vga_window[i].terminal_buffer[index] = vga_entry(' ', vga_window[i].terminal_color);
 			}
 		}
 	}
-
+	load_screen();
 }
 
 void terminal_setcolor(uint8_t color, enum vga_screen sc) 
@@ -44,8 +52,10 @@ void terminal_setcolor(uint8_t color, enum vga_screen sc)
 
 void terminal_putentryat(char c, uint8_t color, size_t x, size_t y) 
 {
-	const size_t index = y * VGA_WIDTH + x;
-	vga_window[fs.screen].terminal_buffer[index] = vga_entry(c, color);
+	const size_t index = y  * VGA_WIDTH + x;
+	const size_t index_tb = (y + vga_window[fs.screen].vertical_bar) * VGA_WIDTH + x;
+	fs.vga_buff_memory[index] = vga_entry(c, color);
+	vga_window[fs.screen].terminal_buffer[index_tb] = vga_entry(c, color);
 }
 
 void terminal_Scrolling()
@@ -53,17 +63,24 @@ void terminal_Scrolling()
 	limit_shell -= VGA_WIDTH;
 	vga_window[fs.screen].terminal_row = VGA_HEIGHT - 1;
 	vga_window[fs.screen].terminal_column = 0;
-	for (size_t y = 0; (y + 1) < VGA_HEIGHT; y++){
-		for (size_t x = 0; x < VGA_WIDTH; x++){
-			const size_t index = y * VGA_WIDTH + x;
-			const size_t index_bis = (y + 1) * VGA_WIDTH + x;
+	if (++vga_window[fs.screen].vertical_bar < (SCREEN_HEIGHT - VGA_HEIGHT))
+	{
+		load_screen();
+		return;
+	}
+	vga_window[fs.screen].vertical_bar = SCREEN_HEIGHT - VGA_HEIGHT - 1;
+	for (size_t y = 0; (y + 1) < SCREEN_HEIGHT; y++){
+		for (size_t x = 0; x < SCREEN_WIDTH; x++){
+			const size_t index = y * SCREEN_WIDTH + x;
+			const size_t index_bis = (y + 1) * SCREEN_WIDTH + x;
 			vga_window[fs.screen].terminal_buffer[index] = vga_window[fs.screen].terminal_buffer[index_bis];
 		}
 	}
-	for (size_t x = 0; x < VGA_WIDTH; x++){
-		const size_t index = (VGA_HEIGHT - 1) * VGA_WIDTH + x;
+	for (size_t x = 0; x < SCREEN_WIDTH; x++){
+		const size_t index = (SCREEN_HEIGHT - 1) * SCREEN_WIDTH + x;
 		vga_window[fs.screen].terminal_buffer[index] = vga_entry(' ', vga_window[fs.screen].terminal_color);
 	}
+	load_screen();
 }
 
 void enable_cursor(uint8_t cursor_start, uint8_t cursor_end)
@@ -93,6 +110,11 @@ void disable_cursor()
 
 void terminal_putchar(char c) 
 {
+	if (vga_window[fs.screen].retro_vertical_bar > 0)
+	{
+		vga_window[fs.screen].retro_vertical_bar = 0;
+		load_screen();
+	}
 	if (color_terminal(&(vga_window[fs.screen].terminal_color), c) == true)
 		return;
 	if (c != 0x0A)

@@ -3,7 +3,6 @@
 
 #include "header.h"
 #include "io.h"
-#include <stdint.h>
 
 #define PS2_DATA 0x60
 #define PS2_STATUS 0x64

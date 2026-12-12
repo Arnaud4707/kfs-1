@@ -57,8 +57,12 @@ void    keyboard(uint8_t data)
         STATUS_KEY |= (1 << BCRTL);
     else if (KEY_PRESS(data, KEY_CRTL_RELEASED))
     {
-        if (fs.screen)
-            change_screen(&fs.screen);
+        if (fs.current_screen != fs.previous_screen)
+        {
+            load_screen();
+            fs.previous_screen = fs.current_screen;
+	        cursor_location(vga_window[fs.current_screen].terminal_column, vga_window[fs.current_screen].terminal_row);
+        }
         STATUS_KEY &= ~(1 << BCRTL);
     }
     else if (KEY_PRESS(data, KEY_LOCKSHIFT_PRESSED))
@@ -82,37 +86,45 @@ void    keyboard(uint8_t data)
         STATUS_KEY &= ~(1 << BALTGR);
     else if (KEY_PRESS(data, KEY_DELATE_PRESSED) || KEY_PRESS(data, KEY_BACK_PRESSED))
     {
-		size_t col = vga_window[fs.screen].terminal_column;
-		size_t row = vga_window[fs.screen].terminal_row;
-        uint16_t* current_addr = &(vga_window[fs.screen].terminal_buffer[row * VGA_WIDTH + col]);
+		size_t col = vga_window[fs.current_screen].terminal_column;
+		size_t row = vga_window[fs.current_screen].terminal_row;
+        uint16_t* current_addr = &(vga_window[fs.current_screen].terminal_buffer[row * VGA_WIDTH + col]);
         if (current_addr <= limit_shell)
             return;
-        if (vga_window[fs.screen].terminal_column > 0)
+        if (vga_window[fs.current_screen].terminal_column > 0)
         {
-            if (vga_window[fs.screen].terminal_column >= 1)
-                --(vga_window[fs.screen].terminal_column);
+            if (vga_window[fs.current_screen].terminal_column >= 1)
+                --(vga_window[fs.current_screen].terminal_column);
             terminal_putchar(' ');
-            if (vga_window[fs.screen].terminal_column >= 1)
-                --(vga_window[fs.screen].terminal_column);
-            cursor_location(vga_window[fs.screen].terminal_column,   vga_window[fs.screen].terminal_row);
+            if (vga_window[fs.current_screen].terminal_column >= 1)
+                --(vga_window[fs.current_screen].terminal_column);
+            cursor_location(vga_window[fs.current_screen].terminal_column,   vga_window[fs.current_screen].terminal_row);
             rm_buff_Shell();
         }
-        else if (vga_window[fs.screen].terminal_row > 0){
-            --(vga_window[fs.screen].terminal_row);
-            vga_window[fs.screen].terminal_column = VGA_WIDTH - 1;
+        else if (vga_window[fs.current_screen].terminal_row > 0){
+            --(vga_window[fs.current_screen].terminal_row);
+            vga_window[fs.current_screen].terminal_column = VGA_WIDTH - 1;
             terminal_putchar(' ');
-            --(vga_window[fs.screen].terminal_row);
-            vga_window[fs.screen].terminal_column = VGA_WIDTH - 1;
-            cursor_location(vga_window[fs.screen].terminal_column,   vga_window[fs.screen].terminal_row);
+            --(vga_window[fs.current_screen].terminal_row);
+            vga_window[fs.current_screen].terminal_column = VGA_WIDTH - 1;
+            cursor_location(vga_window[fs.current_screen].terminal_column,   vga_window[fs.current_screen].terminal_row);
             rm_buff_Shell();
         }
     }
     else if (KEY_PRESS(data, KEY_TAB_PRESSED))
     {
         if ((STATUS_KEY & (1 << BCRTL)) && ((STATUS_KEY & (1 << BLSHIFT)) || (STATUS_KEY & (1 << BRSHIFT))))
-            fs.screen = (fs.screen - 1) % 8;
+        {
+            fs.previous_screen = fs.current_screen;
+            fs.current_screen = ((uint8_t)(fs.current_screen - 1)) % NB_SCREEN;
+            // fs.current_screen = (fs.current_screen - 1) & 3;
+        }
         else if ((STATUS_KEY & (1 << BCRTL)))
-            fs.screen = (fs.screen + 1) % 8;
+        {
+            fs.previous_screen = fs.current_screen;
+            // fs.current_screen = (fs.current_screen + 1) & 3;
+            fs.current_screen = ((uint8_t)(fs.current_screen + 1)) % NB_SCREEN;
+        }
         else
             terminal_writestring("  ");
     }
@@ -391,54 +403,54 @@ void    keyboard(uint8_t data)
     }
     else if (KEY_PRESS(data, KEY_UP_PRESSED))
     {
-        if (vga_window[fs.screen].vertical_bar - vga_window[fs.screen].retro_vertical_bar > 0)
+        if (vga_window[fs.current_screen].vertical_bar - vga_window[fs.current_screen].retro_vertical_bar > 0)
         {
-            vga_window[fs.screen].retro_vertical_bar++;
+            vga_window[fs.current_screen].retro_vertical_bar++;
             load_screen();
         }
     }
     else if (KEY_PRESS(data, KEY_DOWN_PRESSED))
     {
-        if (vga_window[fs.screen].retro_vertical_bar > 0)
+        if (vga_window[fs.current_screen].retro_vertical_bar > 0)
         {
-            vga_window[fs.screen].retro_vertical_bar--;
+            vga_window[fs.current_screen].retro_vertical_bar--;
             load_screen();
         }
     }
     else if (KEY_PRESS(data, KEY_LEFT_PRESSED))
     {
-        if (vga_window[fs.screen].retro_vertical_bar > 0)
+        if (vga_window[fs.current_screen].retro_vertical_bar > 0)
 	    {
-	    	vga_window[fs.screen].retro_vertical_bar = 0;
+	    	vga_window[fs.current_screen].retro_vertical_bar = 0;
 	    	load_screen();
 	    }
-        size_t col = vga_window[fs.screen].terminal_column;
-		size_t row = vga_window[fs.screen].terminal_row;
-        uint16_t* current_addr = &(vga_window[fs.screen].terminal_buffer[row * VGA_WIDTH + col]);
+        size_t col = vga_window[fs.current_screen].terminal_column;
+		size_t row = vga_window[fs.current_screen].terminal_row;
+        uint16_t* current_addr = &(vga_window[fs.current_screen].terminal_buffer[row * VGA_WIDTH + col]);
         if (current_addr <= limit_shell)
             return;
-        if (vga_window[fs.screen].terminal_column >=  1)
+        if (vga_window[fs.current_screen].terminal_column >=  1)
         {
-            vga_window[fs.screen].arrow++;
-            --(vga_window[fs.screen].terminal_column);
+            vga_window[fs.current_screen].arrow++;
+            --(vga_window[fs.current_screen].terminal_column);
         }
-        cursor_location(vga_window[fs.screen].terminal_column, vga_window[fs.screen].terminal_row);
+        cursor_location(vga_window[fs.current_screen].terminal_column, vga_window[fs.current_screen].terminal_row);
     }
     else if (KEY_PRESS(data, KEY_RIGHT_PRESSED))
     {
-        if (vga_window[fs.screen].retro_vertical_bar > 0)
+        if (vga_window[fs.current_screen].retro_vertical_bar > 0)
 	    {
-	    	vga_window[fs.screen].retro_vertical_bar = 0;
+	    	vga_window[fs.current_screen].retro_vertical_bar = 0;
 	    	load_screen();
 	    }
-        if (vga_window[fs.screen].arrow == 0)
+        if (vga_window[fs.current_screen].arrow == 0)
             return;
-        if (vga_window[fs.screen].terminal_column < (VGA_WIDTH - 1))
+        if (vga_window[fs.current_screen].terminal_column < (VGA_WIDTH - 1))
         {
-            vga_window[fs.screen].arrow--;
-            ++(vga_window[fs.screen].terminal_column);
+            vga_window[fs.current_screen].arrow--;
+            ++(vga_window[fs.current_screen].terminal_column);
         }
-        cursor_location(vga_window[fs.screen].terminal_column, vga_window[fs.screen].terminal_row);
+        cursor_location(vga_window[fs.current_screen].terminal_column, vga_window[fs.current_screen].terminal_row);
     }
     // else {
     //     print_hex(data);

@@ -27,10 +27,10 @@ void kernel_main(void)
 
 	while (1)
 	{
-		printf(BLUE"Shell: "ENDCOLOR);
-		size_t col = vga_window[fs.screen].terminal_column;
-		size_t row = vga_window[fs.screen].terminal_row;
-		limit_shell = &(vga_window[fs.screen].terminal_buffer[row * VGA_WIDTH + col]);
+		printf(BLUE"Shell %u: "ENDCOLOR, fs.current_screen);
+		size_t col = vga_window[fs.current_screen].terminal_column;
+		size_t row = vga_window[fs.current_screen].terminal_row;
+		limit_shell = &(vga_window[fs.current_screen].terminal_buffer[row * VGA_WIDTH + col]);
 		while (1)
 		{
 			ps2_wait_read();
@@ -44,6 +44,8 @@ void kernel_main(void)
 			}
 			else
 				keyboard(data);
+			if (vga_window[fs.current_screen].terminal_row == 0 && vga_window[fs.current_screen].terminal_column == 0)
+				break;
 		}
 	}
 }

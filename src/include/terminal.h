@@ -16,7 +16,8 @@ typedef struct screen_s {
 } screen_t;
 
 typedef struct focus_s{
-	uint8_t	screen;
+	uint8_t	current_screen;
+	uint8_t	previous_screen;
 	uint16_t *vga_buff_memory;
 } focus;
 
